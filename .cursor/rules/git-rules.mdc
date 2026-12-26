@@ -1,0 +1,10 @@
+---
+description: "When committing changes or working with git tags, follow the corresponding git skills."
+alwaysApply: true
+---
+
+# Git Rules
+
+When committing changes, writing or reviewing commit messages, or when the user mentions commit, 提交, commit messages, or 提交信息, first read and follow the `git-commit-message` skill.
+
+When creating, listing, showing, pushing, deleting, or otherwise working with git tags, including 发版, 打标签, 语义化版本, and 推送标签, first read and follow the `git-tag` skill.

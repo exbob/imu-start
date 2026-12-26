@@ -1,0 +1,11 @@
+---
+description: "When writing or modifying shell/bash scripts, follow the requirements in this rule."
+globs: **/*.{sh,bash}
+alwaysApply: true
+---
+
+# Shell Script Rules
+
+When writing, editing, reviewing, or refactoring shell/bash scripts, first read and follow the `writing-bash-script` skill .
+
+Use Bash by default, with shebang `#!/bin/bash`. If the user explicitly requires POSIX `sh` and forbids Bash extensions, follow the conflict-handling guidance in that skill.

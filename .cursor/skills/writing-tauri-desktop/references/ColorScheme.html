@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配色实验室</title>
+  <style>
+    :root{--surface:color-mix(in srgb,var(--secondary) 10%,var(--base));--line:color-mix(in srgb,var(--text) 26%,var(--base));--muted:color-mix(in srgb,var(--text) 78%,var(--base))}
+    *{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+    h1,h2,p{margin:0}h2{font-size:17px}small{color:var(--muted)}a{color:inherit}
+    button,select,input{font:inherit;color:inherit;background:var(--base);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+    button,select{cursor:pointer}:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+    .wrap{width:min(1120px,92%);margin:auto}.top{border-bottom:1px solid var(--line)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top .row{min-height:66px;padding:10px 0}
+    nav{display:flex;gap:14px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+    main{padding:24px 0 40px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}
+    .hero{padding:clamp(20px,5vw,42px);background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--accent) 19%,transparent),transparent 65%),var(--surface)}
+    h1{font-size:clamp(34px,7vw,60px);line-height:1.12;letter-spacing:-.05em;margin:6px 0 10px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    .primary,[aria-pressed="true"],.highlight{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:700}
+    .metrics,.dashboard,.swatches,.signals{display:grid;gap:12px;margin-top:14px}
+    .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metrics strong{display:block;font-size:clamp(18px,4vw,34px)}
+    .dashboard{grid-template-columns:1.5fr 1fr}.section{margin-top:14px}
+    .badge{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:99px;font-size:12px;white-space:nowrap}
+    .danger{--tone:var(--red)}.success{--tone:var(--green)}.info{--tone:var(--blue)}.warning{--tone:var(--yellow)}
+    [data-semantic] .semantic{color:var(--tone);border-color:currentColor;background:color-mix(in srgb,var(--tone) 8%,var(--base))}
+    .chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,2vw,14px);margin-top:14px}
+    .column{display:grid;grid-template-rows:120px auto;gap:6px;text-align:center}.track{display:flex;align-items:end;border-bottom:1px solid var(--line)}
+    .bar{width:100%;height:var(--h);background:var(--secondary);border:1px solid var(--line);border-radius:6px 6px 0 0}.column:last-child .bar{background:var(--accent)}
+    .channel{margin-top:12px}.progress{height:7px;border-radius:99px;background:var(--base);border:1px solid var(--line);overflow:hidden;margin-top:5px}
+    .progress span{display:block;height:100%;width:var(--w);background:var(--accent)}
+    .signals,.swatches{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+    .signal{padding:10px;border:1px solid var(--line);border-radius:10px}.signal strong{display:block}.signal small{color:inherit}
+    .chip{display:block;height:34px;border:1px solid var(--line);border-radius:7px;margin-bottom:5px}.swatches code{display:block}
+    .table-wrap{overflow:auto;margin-top:8px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+    th,td{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+    dialog{width:min(420px,90vw);background:var(--base);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px}
+    dialog::backdrop{background:#0008}dialog label{display:grid;gap:5px;margin-top:12px}dialog .actions{justify-content:flex-end}
+    #notice:not(:empty){padding:8px 12px;margin-top:12px;border-inline-start:4px solid var(--green,var(--accent));background:var(--surface)}
+    @media(max-width:680px){.dashboard{grid-template-columns:1fr}.metrics .panel{padding:10px}.top nav{order:3;width:100%}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap row">
+    <strong>◈ 配色实验室</strong>
+    <nav aria-label="页面导航"><a href="#overview">概览</a><a href="#projects">项目</a><a href="#palette">色板</a></nav>
+    <label>页面配色 <select id="theme"></select></label>
+  </div></header>
+  <main class="wrap" id="overview">
+    <section class="panel hero">
+      <small>DESIGN SYSTEM / 组件预览</small>
+      <h1>工作台概览</h1>
+      <p>用同一套界面，比较六种配色在不同组件上的表现。</p>
+      <div class="actions"><button class="primary" id="open">＋ 新建项目</button><button id="jump">查看项目</button></div>
+    </section>
+    <p id="notice" role="status"></p>
+    <section class="metrics" aria-label="关键指标">
+      <div class="panel"><small>页面访问</small><strong id="visits"></strong><span id="delta" class="badge highlight semantic success"></span></div>
+      <div class="panel"><small>本期转化</small><strong id="conversion"></strong><span class="badge">转化率</span></div>
+      <div class="panel"><small>项目总数</small><strong id="count"></strong><span class="badge">工作空间</span></div>
+    </section>
+    <div class="dashboard">
+      <section class="panel">
+        <div class="row"><h2>访问趋势</h2><div role="group" aria-label="统计周期"><button data-period="7">近 7 天</button> <button data-period="30">近 30 天</button></div></div>
+        <div class="chart" id="chart" role="img"></div>
+      </section>
+      <section class="panel">
+        <h2>流量来源</h2>
+        <div class="channel"><div class="row"><span>自然搜索</span><strong>52%</strong></div><div class="progress" aria-hidden="true"><span style="--w:52%"></span></div></div>
+        <div class="channel"><div class="row"><span>直接访问</span><strong>31%</strong></div><div class="progress" aria-hidden="true"><span style="--w:31%"></span></div></div>
+        <div class="channel"><div class="row"><span>社交媒体</span><strong>17%</strong></div><div class="progress" aria-hidden="true"><span style="--w:17%"></span></div></div>
+      </section>
+    </div>
+    <section class="panel section" id="feedback" hidden>
+      <h2>功能色 · 状态反馈</h2>
+      <div class="signals">
+        <div class="signal semantic danger"><strong>× 同步失败</strong><small>请检查网络后重试</small></div>
+        <div class="signal semantic success"><strong>✓ 保存成功</strong><small>所有更改已保存</small></div>
+        <div class="signal semantic info"><strong>ⓘ 系统提示</strong><small>本周报表已更新</small></div>
+        <div class="signal semantic warning"><strong>! 容量预警</strong><small>存储空间已用 85%</small></div>
+      </div>
+    </section>
+    <section class="panel section" id="projects">
+      <div class="row"><h2>项目列表</h2><input id="search" type="search" placeholder="搜索项目…" aria-label="搜索项目"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">项目</th><th scope="col">状态</th><th scope="col">完成度</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+    <section class="panel section" id="palette"><h2>当前色板</h2><div class="swatches" id="swatches"></div></section>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form id="form">
+      <h2 id="modal-title">新建项目</h2>
+      <label>项目名称<input id="name" required maxlength="40" placeholder="例如：品牌官网改版"></label>
+      <div class="actions"><button type="button" id="cancel">取消</button><button class="primary">创建项目</button></div>
+    </form>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    const themes = [
+      ['冷白 × 正红',['冷白','银灰','正红'],['#EBECEE','#BCBBBF','#D71019','#202020','#FFFFFF']],
+      ['炭黑 × 酸黄绿',['炭黑','石墨灰','酸黄绿'],['#0F0F0F','#282828','#E1FD09','#FFFFFF','#0F0F0F'],true],
+      ['暖白 × 焦橙',['暖白','黑色','焦橙'],['#fff8f2','#190300','#FB5E0D','#190300','#190300']],
+      ['深蓝灰 × 亮橙',['深蓝灰','冷灰','亮橙'],['#263844','#A0A1A3','#F2743A','#FFFFFF','#151515'],true],
+      ['雾白 × 银灰 × 功能色',['雾白','银灰'],['#F2F7F8','#DBE1E4','#1D4ED8','#17242B','#FFFFFF'],false,['#B91C1C','#15803D','#1D4ED8','#A16207']],
+      ['黑色 × 透白 × 功能色',['黑色','透白'],['#080808','#DADADB','#78ACFF','#DADADB','#080808'],true,['#FF7474','#56D995','#78ACFF','#F5D45D']]
+    ];
+    themes.forEach(([title], i) => $('theme').add(new Option(`${String(i+1).padStart(2,'0')} · ${title}`, i)));
+    function applyTheme() {
+      const [,names,colors,dark,signals] = themes[$('theme').value];
+      const root = document.documentElement;
+      ['base','secondary','accent','text','ink'].forEach((key,i)=>root.style.setProperty('--'+key,colors[i]));
+      ['red','green','blue','yellow'].forEach((key,i)=>{
+        if(signals) root.style.setProperty('--'+key,signals[i]);
+        else root.style.removeProperty('--'+key);
+      });
+      root.style.colorScheme = dark ? 'dark' : 'light';
+      root.toggleAttribute('data-semantic',Boolean(signals));
+      $('feedback').hidden = !signals;
+      const labels = signals ? [...names,'错误红','成功绿','信息蓝','警告黄'] : names;
+      const hexes = signals ? [...colors.slice(0,2),...signals] : colors;
+      $('swatches').replaceChildren(...labels.map((label,i)=>{
+        const item=document.createElement('div'), chip=document.createElement('span'), code=document.createElement('code');
+        chip.className='chip'; chip.style.backgroundColor=hexes[i]; code.textContent=hexes[i];
+        item.append(chip,label,code); return item;
+      }));
+    }
+    $('theme').addEventListener('change',applyTheme); applyTheme();
+
+    const stats = {
+      7:['24,806','+12.8%','3.6%',[36,51,45,66,59,76,94],['周一','周二','周三','周四','周五','周六','周日']],
+      30:['102,418','+18.4%','4.2%',[42,58,49,76,70,82,96],['1日','5日','10日','15日','20日','25日','30日']]
+    };
+    const filters = [...document.querySelectorAll('[data-period]')];
+    function trend(period) {
+      const [visits,delta,conversion,values,labels] = stats[period];
+      $('visits').textContent=visits; $('delta').textContent=delta; $('conversion').textContent=conversion;
+      filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===period)));
+      $('chart').setAttribute('aria-label',`近 ${period} 天访问趋势：总体上升，最后一个采样点最高`);
+      $('chart').innerHTML=values.map((v,i)=>`<div class="column"><div class="track"><span class="bar" style="--h:${v}%"></span></div><small>${labels[i]}</small></div>`).join('');
+    }
+    filters.forEach(b=>b.addEventListener('click',()=>trend(b.dataset.period))); trend('7');
+
+    const projects=[['品牌官网','进行中',72,'info'],['数据看板','已完成',100,'success'],['移动端改版','待开始',0,'']];
+    function render() {
+      const query=$('search').value.trim().toLowerCase(), body=$('rows');
+      body.replaceChildren();
+      for(const [name,state,value,tone] of projects.filter(p=>p[0].toLowerCase().includes(query))){
+        const row=body.insertRow(), badge=document.createElement('span');
+        row.insertCell().textContent=name;
+        badge.className=`badge ${tone ? 'semantic '+tone : ''} ${state==='进行中'?'highlight':''}`;
+        badge.textContent=state; row.insertCell().append(badge);
+        row.insertCell().textContent=`${value}%`;
+      }
+      if(!body.rows.length){const cell=body.insertRow().insertCell();cell.colSpan=3;cell.textContent='没有找到匹配的项目';}
+      $('count').textContent=projects.length;
+    }
+    $('search').addEventListener('input',render); render();
+    $('jump').addEventListener('click',()=>$('search').focus());
+    $('open').addEventListener('click',()=>$('modal').showModal());
+    $('cancel').addEventListener('click',()=>$('modal').close());
+    $('name').addEventListener('input',()=>$('name').setCustomValidity(''));
+    $('form').addEventListener('submit',event=>{
+      event.preventDefault();
+      const name=$('name').value.trim();
+      if(!name){$('name').setCustomValidity('请输入项目名称');$('name').reportValidity();return;}
+      projects.unshift([name,'待开始',0,'']); $('search').value=''; render();
+      event.currentTarget.reset(); $('modal').close(); $('notice').textContent=`已创建项目：${name}`;
+    });
+  </script>
+</body>
+</html>

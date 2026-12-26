@@ -1,0 +1,9 @@
+---
+description: "When writing or modifying C language code, follow the c-coding-style skill."
+globs: **/*.{c,h}
+alwaysApply: true
+---
+
+# C Language Rules
+
+When writing, editing, reviewing, or refactoring C source files or headers, first read and follow the `c-coding-style` skill.
